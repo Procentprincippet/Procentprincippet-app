@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procentprincippet — Dit digitale værktøj</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Procentprincippet">
+<meta name="theme-color" content="#0A4A39">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Procentprincippet&quot;,&quot;short_name&quot;:&quot;PP&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230A4A39&quot;,&quot;theme_color&quot;:&quot;%230A4A39&quot;}">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#0F6E56;--green-dark:#0A4A39;--green-bar:#1D9E75;--green-light:#EEF7F3;
+  --green-mid:#C5E8DC;--ink:#1A2420;--muted:#5F6B67;--white:#FFFFFF;
+  --warm:#B8860B;--red:#C0392B;--grey:#F4F4F2;
+  --shadow:0 4px 24px rgba(10,74,57,.10);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Raleway',sans-serif;background:var(--green-light);color:var(--ink);overflow-x:hidden;font-size:15px}
+
+/* ── LOADING ── */
+#loading{position:fixed;inset:0;background:var(--green-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+#loading.hide{opacity:0;pointer-events:none}
+.load-logo{font-family:'Playfair Display',serif;font-size:2.2rem;color:#fff;margin-bottom:1rem;letter-spacing:.05em}
+.load-pct{font-size:.8rem;color:rgba(255,255,255,.5);letter-spacing:.2em;text-transform:uppercase}
+.load-bar{width:200px;height:2px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:1.5rem;overflow:hidden}
+.load-fill{height:100%;background:var(--green-bar);width:0;animation:fill 1.5s ease forwards}
+@keyframes fill{to{width:100%}}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;height:60px;background:var(--green-dark);display:flex;align-items:center;padding:0 2rem;z-index:100;gap:1rem}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;letter-spacing:.03em;flex:1;cursor:pointer}
+.nav-logo span{color:var(--green-bar)}
+.nav-links{display:flex;gap:4px}
+.nav-link{padding:6px 12px;border-radius:20px;font-size:.75rem;color:rgba(255,255,255,.6);cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;border:none;background:none;font-family:'Raleway',sans-serif}
+.nav-link:hover,.nav-link.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-coach-btn{padding:6px 14px;border:1px solid rgba(255,255,255,.25);border-radius:20px;font-size:.72rem;color:rgba(255,255,255,.6);cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;background:none;font-family:'Raleway',sans-serif}
+.nav-coach-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+@media(max-width:700px){.nav-links{display:none}}
+
+/* ── MAIN ── */
+main{padding-top:60px;min-height:100vh}
+
+/* ── ONBOARDING OVERLAY ── */
+#onboard-overlay{position:fixed;inset:0;background:rgba(10,74,57,.95);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem}
+#onboard-overlay.hide{display:none}
+.onboard-box{background:#fff;border-radius:20px;padding:2.5rem;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.onboard-logo{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--green-dark);margin-bottom:.25rem}
+.onboard-sub{font-size:.8rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem}
+.onboard-step{display:none}
+.onboard-step.active{display:block}
+.ob-h{font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:.5rem}
+.ob-p{font-size:.875rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem}
+.ob-input{width:100%;padding:12px 16px;border:1.5px solid var(--green-mid);border-radius:10px;font-family:'Raleway',sans-serif;font-size:.9rem;color:var(--ink);outline:none;transition:border-color .2s;margin-bottom:1rem}
+.ob-input:focus{border-color:var(--green)}
+.ob-code-row{display:flex;gap:8px;margin-bottom:1rem}
+.ob-code-row .ob-input{margin-bottom:0}
+.btn-green{padding:12px 28px;background:var(--green);color:#fff;border:none;border-radius:10px;font-family:'Raleway',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .2s;width:100%}
+.btn-green:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn-outline{padding:10px 20px;border:1.5px solid var(--green-mid);color:var(--green);background:none;border-radius:10px;font-family:'Raleway',sans-serif;font-size:.82rem;cursor:pointer;transition:all .2s;margin-top:.75rem;width:100%;text-align:center}
+.btn-outline:hover{background:var(--green-light);border-color:var(--green)}
+.ob-divider{text-align:center;color:var(--muted);font-size:.75rem;margin:.75rem 0;letter-spacing:.1em}
+.ob-err{color:var(--red);font-size:.8rem;margin-bottom:.75rem;display:none}
+
+/* ── COACH LOGIN ── */
+#coach-overlay{position:fixed;inset:0;background:rgba(10,74,57,.95);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem;display:none}
+#coach-overlay.show{display:flex}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:2rem;max-width:900px;margin:0 auto}
+.section.active{display:block}
+.section-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--green-dark);margin-bottom:.25rem}
+.section-sub{font-size:.8rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem}
+
+/* ── DASHBOARD ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.dash-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow)}
+.dash-card.full{grid-column:1/-1}
+.dash-card h3{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.progress-ring-wrap{display:flex;align-items:center;gap:2rem}
+.ring-svg{width:120px;height:120px;flex-shrink:0}
+.ring-bg{fill:none;stroke:var(--green-light);stroke-width:10}
+.ring-fill{fill:none;stroke:var(--green-bar);stroke-width:10;stroke-linecap:round;transform-origin:center;transform:rotate(-90deg);transition:stroke-dashoffset 1s ease}
+.ring-text{font-family:'Playfair Display',serif;font-size:1.4rem;fill:var(--green-dark);dominant-baseline:middle;text-anchor:middle}
+.ring-label{font-size:.65rem;fill:var(--muted);dominant-baseline:middle;text-anchor:middle}
+.progress-meta h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--ink)}
+.progress-meta p{font-size:.82rem;color:var(--muted);line-height:1.7;margin-top:.25rem}
+.stat-row{display:flex;gap:1rem;margin-top:1rem}
+.stat{flex:1;text-align:center;padding:.75rem;background:var(--green-light);border-radius:10px}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--green-dark)}
+.stat-lbl{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.streak-dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green-mid)}
+.dot.done{background:var(--green-bar)}
+.dot.today{background:var(--green);box-shadow:0 0 0 2px rgba(15,110,86,.3)}
+.week-preview{margin-top:.75rem}
+.week-day-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--green-light)}
+.week-day-row:last-child{border:none}
+.day-name{width:80px;font-size:.8rem;font-weight:600;color:var(--ink)}
+.day-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--green-mid);background:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.day-check.checked{background:var(--green);border-color:var(--green)}
+.day-check.checked::after{content:'✓';color:#fff;font-size:.75rem;font-weight:700}
+.day-note{flex:1;font-size:.78rem;color:var(--muted)}
+.dash-goal-preview{padding:.75rem 1rem;background:var(--green-light);border-radius:10px;border-left:3px solid var(--green)}
+.dash-goal-preview p{font-size:.875rem;color:var(--ink);line-height:1.6}
+.dash-goal-preview .goal-area{font-size:.75rem;color:var(--muted);margin-top:.25rem;letter-spacing:.08em;text-transform:uppercase}
+.no-goal{text-align:center;padding:2rem;color:var(--muted)}
+.no-goal p{font-size:.875rem;margin-bottom:1rem}
+
+/* ── GOAL / SMART ── */
+.smart-form{background:#fff;border-radius:16px;padding:2rem;box-shadow:var(--shadow)}
+.smart-row{margin-bottom:1.25rem}
+.smart-label{font-size:.75rem;font-weight:700;color:var(--green-dark);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.4rem;display:flex;align-items:center;gap:8px}
+.smart-label .badge{padding:2px 8px;background:var(--green-light);border-radius:20px;font-size:.65rem;color:var(--green);font-weight:600}
+.smart-input{width:100%;padding:10px 14px;border:1.5px solid var(--green-mid);border-radius:8px;font-family:'Raleway',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:border-color .2s;resize:vertical;min-height:42px}
+.smart-input:focus{border-color:var(--green)}
+.smart-result{background:var(--green-light);border-radius:10px;padding:1rem 1.25rem;margin-top:1.5rem;border-left:3px solid var(--green)}
+.smart-result p{font-size:.875rem;color:var(--ink);line-height:1.7;font-style:italic}
+.commitment-box{background:var(--green-dark);border-radius:16px;padding:2rem;margin-top:1.5rem;color:#fff;text-align:center}
+.commitment-box h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1rem}
+.commitment-box p{font-size:.875rem;opacity:.8;line-height:1.8;margin-bottom:1.5rem}
+.commitment-sig{border-top:1px solid rgba(255,255,255,.2);padding-top:1rem;font-size:.75rem;opacity:.6}
+.btn-save{padding:10px 28px;background:var(--green-bar);color:#fff;border:none;border-radius:8px;font-family:'Raleway',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-save:hover{background:var(--green);transform:translateY(-1px)}
+.btn-row{display:flex;gap:10px;margin-top:1.5rem;align-items:center}
+
+/* ── 52 UGER TRACKER ── */
+.week-tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.week-tab{padding:6px 14px;border-radius:20px;font-size:.78rem;cursor:pointer;border:1.5px solid var(--green-mid);background:#fff;color:var(--muted);transition:all .2s;font-family:'Raleway',sans-serif}
+.week-tab:hover{border-color:var(--green);color:var(--green)}
+.week-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.week-tab.done{background:var(--green-light);border-color:var(--green-mid);color:var(--green-dark)}
+.week-tab.done::after{content:'✓';margin-left:4px}
+.week-form{background:#fff;border-radius:16px;padding:2rem;box-shadow:var(--shadow)}
+.week-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.week-header h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--green-dark)}
+.week-pct-badge{padding:4px 14px;background:var(--green-light);border-radius:20px;font-size:.85rem;font-weight:700;color:var(--green-dark)}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.week-row{margin-bottom:1rem}
+.week-row label{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.week-input{width:100%;padding:9px 12px;border:1.5px solid var(--green-mid);border-radius:8px;font-family:'Raleway',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:border-color .2s;resize:vertical;min-height:42px}
+.week-input:focus{border-color:var(--green)}
+.daily-checks{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:.5rem}
+.day-btn{padding:8px 4px;border-radius:8px;border:1.5px solid var(--green-mid);background:#fff;cursor:pointer;text-align:center;transition:all .2s;font-family:'Raleway',sans-serif}
+.day-btn .day-n{font-size:.65rem;color:var(--muted);display:block;margin-bottom:2px;letter-spacing:.05em;text-transform:uppercase}
+.day-btn .day-icon{font-size:1rem}
+.day-btn.done{background:var(--green-bar);border-color:var(--green-bar)}
+.day-btn.done .day-n{color:rgba(255,255,255,.8)}
+.week-nav{display:flex;gap:10px;margin-top:1rem}
+.btn-nav{padding:8px 18px;border-radius:8px;border:1.5px solid var(--green-mid);background:#fff;color:var(--green);font-family:'Raleway',sans-serif;font-size:.8rem;cursor:pointer;transition:all .2s}
+.btn-nav:hover{background:var(--green-light)}
+.weeks-overview{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-bottom:2rem}
+.wk-cell{aspect-ratio:1;border-radius:4px;background:var(--green-mid);cursor:pointer;transition:all .2s;position:relative;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:rgba(255,255,255,.0)}
+.wk-cell:hover{transform:scale(1.2);z-index:1}
+.wk-cell.filled{background:var(--green-bar)}
+.wk-cell.filled:hover::after{content:attr(data-tip);position:absolute;bottom:110%;left:50%;transform:translateX(-50%);background:var(--green-dark);color:#fff;padding:4px 8px;border-radius:6px;font-size:.65rem;white-space:nowrap;pointer-events:none;z-index:10}
+.wk-cell.current{background:var(--green);box-shadow:0 0 0 2px rgba(15,110,86,.4)}
+.wk-labels{display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* ── VANER ── */
+.habit-tabs{display:flex;gap:8px;margin-bottom:1.5rem}
+.habit-tab{padding:7px 18px;border-radius:20px;font-size:.8rem;cursor:pointer;border:none;background:var(--green-mid);color:var(--green-dark);font-family:'Raleway',sans-serif;transition:all .2s}
+.habit-tab.active{background:var(--green);color:#fff}
+.habit-panel{display:none}
+.habit-panel.active{display:block}
+.habit-card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.habit-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.habit-card-title{font-weight:700;font-size:.9rem;color:var(--ink)}
+.habit-type-badge{padding:3px 10px;border-radius:20px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+.badge-old{background:#FFE5E5;color:var(--red)}
+.badge-new{background:var(--green-light);color:var(--green-dark)}
+.habit-tbhb{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.tbhb-cell{padding:.6rem .75rem;background:var(--grey);border-radius:6px}
+.tbhb-cell label{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:2px}
+.tbhb-cell span{font-size:.8rem;color:var(--ink)}
+.habit-form{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);margin-top:1rem}
+.habit-form h3{font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:1rem}
+.habit-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.btn-small{padding:8px 18px;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Raleway',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.75rem}
+.btn-small:hover{background:var(--green-dark)}
+.btn-del{padding:5px 10px;background:none;border:1px solid #ffc5c5;color:var(--red);border-radius:6px;font-size:.72rem;cursor:pointer;font-family:'Raleway',sans-serif;transition:all .2s}
+.btn-del:hover{background:#fff0f0}
+
+/* ── ARKETYPE ── */
+.arketype-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.ark-card{background:#fff;border-radius:14px;padding:1.25rem;box-shadow:var(--shadow);border-top:4px solid var(--green-mid);transition:all .2s}
+.ark-card.primary{border-top-color:var(--green-bar)}
+.ark-card h3{font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:.25rem}
+.ark-card .ark-score{font-family:'Playfair Display',serif;font-size:2rem;color:var(--green-dark)}
+.ark-card .ark-label{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.ark-card .ark-desc{font-size:.8rem;color:var(--muted);line-height:1.6;margin-top:.5rem}
+.ark-bar{height:8px;background:var(--green-mid);border-radius:4px;margin-top:.5rem;overflow:hidden}
+.ark-bar-fill{height:100%;background:var(--green-bar);border-radius:4px;transition:width 1s ease}
+.ark-test-link{background:var(--green-dark);color:#fff;border-radius:14px;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;text-decoration:none;transition:all .2s;cursor:pointer;border:none;width:100%;font-family:'Raleway',sans-serif;margin-top:1rem}
+.ark-test-link:hover{background:var(--green);transform:translateY(-1px)}
+.ark-test-link .atl-icon{font-size:1.5rem}
+.ark-test-link .atl-text h4{color:#fff;font-size:.9rem;font-weight:700}
+.ark-test-link .atl-text p{color:rgba(255,255,255,.7);font-size:.78rem}
+.ark-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.ark-input-row{background:#fff;border-radius:10px;padding:1rem;box-shadow:var(--shadow)}
+.ark-input-row label{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.5rem}
+.ark-score-input{width:100%;padding:8px 12px;border:1.5px solid var(--green-mid);border-radius:6px;font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:700;color:var(--green-dark);text-align:center;outline:none}
+.ark-score-input:focus{border-color:var(--green)}
+
+/* ── MOTIVATION ── */
+.mot-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.mot-card{background:#fff;border-radius:14px;padding:1.25rem;box-shadow:var(--shadow)}
+.mot-card h3{font-weight:700;font-size:.9rem;color:var(--ink);margin-bottom:.25rem;display:flex;align-items:center;gap:8px}
+.mot-icon{font-size:1.1rem}
+.mot-desc{font-size:.78rem;color:var(--muted);margin-bottom:.75rem;line-height:1.6}
+.score-slider{width:100%;appearance:none;height:4px;background:var(--green-mid);border-radius:2px;outline:none;margin-bottom:.5rem}
+.score-slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--green);cursor:pointer}
+.score-display{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--green-dark);text-align:right}
+.mot-textarea{width:100%;padding:8px 12px;border:1.5px solid var(--green-mid);border-radius:8px;font-family:'Raleway',sans-serif;font-size:.82rem;color:var(--ink);outline:none;resize:none;height:60px;transition:border-color .2s;margin-top:.5rem}
+.mot-textarea:focus{border-color:var(--green)}
+
+/* ── COACH PANEL ── */
+.coach-panel{background:#fff;border-radius:16px;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.5rem}
+.coach-panel h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--green-dark);margin-bottom:1.25rem}
+.client-list{display:grid;gap:.75rem}
+.client-row{display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;background:var(--green-light);border-radius:10px;cursor:pointer;transition:all .2s}
+.client-row:hover{background:var(--green-mid)}
+.client-avatar{width:38px;height:38px;border-radius:50%;background:var(--green-bar);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.9rem;flex-shrink:0}
+.client-name{font-weight:600;font-size:.9rem;color:var(--ink)}
+.client-meta{font-size:.75rem;color:var(--muted)}
+.client-progress{margin-left:auto;text-align:right}
+.client-pct{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--green-dark)}
+.client-weeks{font-size:.7rem;color:var(--muted)}
+.coach-client-detail{display:none}
+.coach-client-detail.show{display:block}
+.detail-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.detail-back{padding:6px 14px;background:var(--green-light);border-radius:8px;cursor:pointer;font-size:.8rem;color:var(--green-dark);font-weight:600;border:none;font-family:'Raleway',sans-serif;transition:all .2s}
+.detail-back:hover{background:var(--green-mid)}
+.detail-tabs{display:flex;gap:8px;margin-bottom:1.5rem}
+.detail-tab{padding:6px 16px;border-radius:20px;font-size:.78rem;cursor:pointer;border:1.5px solid var(--green-mid);background:#fff;color:var(--muted);font-family:'Raleway',sans-serif;transition:all .2s}
+.detail-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.detail-panel{display:none}
+.detail-panel.active{display:block}
+.coach-week-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-bottom:.5rem}
+.coach-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}
+.coach-stat{padding:1rem;background:var(--green-light);border-radius:10px;text-align:center}
+.coach-stat-num{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--green-dark)}
+.coach-stat-lbl{font-size:.68rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.week-entry{background:var(--grey);border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem}
+.week-entry-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem}
+.week-entry-num{font-weight:700;font-size:.8rem;color:var(--green-dark)}
+.week-entry-pct{font-size:.8rem;color:var(--green-bar);font-weight:600}
+.week-entry-text{font-size:.78rem;color:var(--muted);line-height:1.6}
+.btn-print{padding:8px 18px;background:var(--green-dark);color:#fff;border:none;border-radius:8px;font-family:'Raleway',sans-serif;font-size:.8rem;cursor:pointer;margin-left:auto;display:block;transition:all .2s}
+.btn-print:hover{background:var(--green)}
+.coach-login-form{max-width:320px;margin:0 auto}
+.new-client-form{background:var(--green-light);border-radius:12px;padding:1.25rem;margin-bottom:1rem;display:none}
+.new-client-form.show{display:block}
+.nc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;background:var(--green-dark);color:#fff;border-radius:10px;font-size:.82rem;z-index:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .dash-grid,.week-grid,.habit-form-grid,.ark-input-grid,.mot-grid,.arketype-cards,.habit-tbhb,.coach-stat-grid,.nc-grid{grid-template-columns:1fr}
+  .section{padding:1rem}
+  .weeks-overview{grid-template-columns:repeat(7,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-logo">Procentprincippet</div>
+  <div class="load-pct">Dit digitale værktøj</div>
+  <div class="load-bar"><div class="load-fill"></div></div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="onboard-overlay">
+  <div class="onboard-box">
+    <div class="onboard-logo">Procentprincippet</div>
+    <div class="onboard-sub">Dit digitale værktøj</div>
+
+    <!-- STEP 1: Ny eller eksisterende -->
+    <div class="onboard-step active" id="ob-step-0">
+      <div class="ob-h">Velkommen! 👋</div>
+      <div class="ob-p">Dit digitale companion til 67% forbedring på ét år — 15 minutter ad gangen.</div>
+      <button class="btn-green" onclick="showObStep(1)">Opret ny profil</button>
+      <div class="ob-divider">— eller —</div>
+      <div class="ob-p" style="margin-bottom:.5rem;font-size:.82rem">Har du allerede en kode?</div>
+      <div class="ob-code-row">
+        <input class="ob-input" id="ob-existing-code" placeholder="Din kode (f.eks. TKM123)" style="margin-bottom:0">
+        <button class="btn-green" style="width:auto;padding:12px 20px" onclick="loginWithCode()">Log ind</button>
+      </div>
+      <div class="ob-err" id="ob-err-code">Koden blev ikke fundet. Tjek og prøv igen.</div>
+    </div>
+
+    <!-- STEP 2: Navn -->
+    <div class="onboard-step" id="ob-step-1">
+      <div class="ob-h">Hvad hedder du?</div>
+      <div class="ob-p">Kun dit fornavn er nok — det bruges til at personalisere din oplevelse.</div>
+      <input class="ob-input" id="ob-name" placeholder="Dit fornavn" maxlength="50">
+      <div class="ob-err" id="ob-err-name">Skriv venligst dit navn.</div>
+      <button class="btn-green" onclick="showObStep(2)">Videre →</button>
+      <button class="btn-outline" onclick="showObStep(0)">← Tilbage</button>
+    </div>
+
+    <!-- STEP 3: Bekræft -->
+    <div class="onboard-step" id="ob-step-2">
+      <div class="ob-h">Næsten klar! 🎯</div>
+      <div class="ob-p">Du er nu ved at starte din 52-ugers rejse mod 67% forbedring. Din personlige kode gemmes, så du altid kan logge ind igen.</div>
+      <div id="ob-code-display" style="text-align:center;padding:1.5rem;background:var(--green-light);border-radius:12px;margin-bottom:1.5rem">
+        <div style="font-size:.75rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem">Din personlige kode</div>
+        <div id="ob-code-val" style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--green-dark);letter-spacing:.1em"></div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.5rem">Gem denne kode — den er dit login</div>
+      </div>
+      <button class="btn-green" onclick="createProfile()">Start min rejse →</button>
+    </div>
+  </div>
+</div>
+
+<!-- COACH LOGIN OVERLAY -->
+<div id="coach-overlay">
+  <div class="onboard-box">
+    <div class="onboard-logo">Coach Panel</div>
+    <div class="onboard-sub">Procentprincippet</div>
+    <div class="ob-h">Coach login</div>
+    <div class="ob-p">Indtast coach-adgangskoden for at få adgang til klientoversigten.</div>
+    <input class="ob-input" id="coach-pw-input" type="password" placeholder="Adgangskode" onkeydown="if(event.key==='Enter')coachLogin()">
+    <div class="ob-err" id="coach-err">Forkert adgangskode.</div>
+    <button class="btn-green" onclick="coachLogin()">Log ind som coach</button>
+    <button class="btn-outline" onclick="closeCoachOverlay()">Annuller</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo" onclick="showSection('dashboard')">Procent<span>princippet</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showSection('dashboard')">Oversigt</button>
+    <button class="nav-link" onclick="showSection('goal')">Mål</button>
+    <button class="nav-link" onclick="showSection('weeks')">52 Uger</button>
+    <button class="nav-link" onclick="showSection('habits')">Vaner</button>
+    <button class="nav-link" onclick="showSection('archetype')">Arketype</button>
+    <button class="nav-link" onclick="showSection('motivation')">Motivation</button>
+  </div>
+  <button class="nav-coach-btn" onclick="openCoachOverlay()">Coach ▾</button>
+  <button class="nav-coach-btn" onclick="logOut()" style="border-color:rgba(255,100,100,.3);color:rgba(255,180,180,.7)" title="Log ud">↩ Log ud</button>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-dashboard">
+  <div class="section-title">God dag, <span id="dash-name">—</span></div>
+  <div class="section-sub">Din 67% rejse</div>
+  <div class="dash-grid">
+
+    <div class="dash-card">
+      <h3>Samlet fremgang</h3>
+      <div class="progress-ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+          <text class="ring-text" x="60" y="57" id="ring-pct">0%</text>
+          <text class="ring-label" x="60" y="72" style="font-size:.55rem">af 67%</text>
+        </svg>
+        <div class="progress-meta">
+          <h2 id="dash-weeks-done">0 uger gennemført</h2>
+          <p id="dash-weeks-left">52 uger tilbage til dit mål</p>
+          <div class="stat-row">
+            <div class="stat"><div class="stat-num" id="dash-streak">0</div><div class="stat-lbl">Uger i træk</div></div>
+            <div class="stat"><div class="stat-num" id="dash-total-days">0</div><div class="stat-lbl">Dage udført</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3>Denne uge — daglige 15 min.</h3>
+      <div class="week-preview" id="dash-week-checks"></div>
+    </div>
+
+    <div class="dash-card full">
+      <h3>Dit SMART-mål</h3>
+      <div id="dash-goal-area">
+        <div class="no-goal">
+          <p>Du har endnu ikke sat dit SMART-mål.</p>
+          <button class="btn-save" onclick="showSection('goal')">Sæt dit mål nu →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SMART MÅL -->
+<div class="section" id="sec-goal">
+  <div class="section-title">Dit SMART-mål</div>
+  <div class="section-sub">Grundlaget for din 67% forbedring</div>
+  <div class="smart-form">
+    <div class="smart-row">
+      <div class="smart-label">Område <span class="badge">Hvad?</span></div>
+      <input class="smart-input" id="g-omraade" placeholder="f.eks. løb, spansk, lederskab, klaver...">
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Specifikt <span class="badge">S</span></div>
+      <textarea class="smart-input" id="g-specifikt" rows="2" placeholder="Hvad præcist vil du opnå?"></textarea>
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Målbart <span class="badge">M</span></div>
+      <textarea class="smart-input" id="g-maalbart" rows="2" placeholder="Hvordan vil du måle fremgang?"></textarea>
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Attraktivt <span class="badge">A</span></div>
+      <textarea class="smart-input" id="g-attraktivt" rows="2" placeholder="Hvorfor er dette vigtigt for dig?"></textarea>
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Realistisk <span class="badge">R</span></div>
+      <textarea class="smart-input" id="g-realistisk" rows="2" placeholder="Er målet opnåeligt med 15 min. daglig indsats?"></textarea>
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Tidsbestemt <span class="badge">T</span></div>
+      <input class="smart-input" id="g-tidsbestemt" placeholder="Hvornår skal målet være opnået?" type="text">
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Startdato</div>
+      <input class="smart-input" id="g-startdato" type="date">
+    </div>
+    <div class="smart-row">
+      <div class="smart-label">Mit samlede SMART-mål i én sætning</div>
+      <textarea class="smart-input" id="g-saetning" rows="3" placeholder="Skriv dit komplette mål som én klar sætning..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-save" onclick="saveGoal()">Gem mit mål ✓</button>
+    </div>
+  </div>
+
+  <div class="commitment-box" id="commitment-box" style="display:none">
+    <h3>Min forbedringsforpligtelse</h3>
+    <p id="commitment-text">Jeg forpligter mig til at investere 15 minutter dagligt i at forbedre <strong id="c-omraade">—</strong> med 67% inden <strong id="c-deadline">—</strong>.</p>
+    <div class="commitment-sig">Underskrevet: <span id="c-name">—</span> · <span id="c-date">—</span></div>
+  </div>
+</div>
+
+<!-- 52 UGER -->
+<div class="section" id="sec-weeks">
+  <div class="section-title">52-ugers tracker</div>
+  <div class="section-sub">1% forbedring pr. uge = 67% på et år</div>
+
+  <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem">
+    <div class="wk-labels"><span>Uge 1</span><span>Uge 27</span><span>Uge 52</span></div>
+    <div class="weeks-overview" id="weeks-overview"></div>
+    <div style="display:flex;gap:1rem;font-size:.72rem;color:var(--muted);margin-top:.5rem">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green-mid);display:inline-block"></span>Ikke udfyldt</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green-bar);display:inline-block"></span>Udfyldt</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Denne uge</span>
+    </div>
+  </div>
+
+  <div class="week-tabs" id="week-nav-tabs"></div>
+
+  <div class="week-form" id="week-form">
+    <div class="week-header">
+      <h2 id="wf-title">Uge 1</h2>
+      <div class="week-pct-badge" id="wf-pct-badge">0%</div>
+    </div>
+    <div class="week-grid">
+      <div class="week-row">
+        <label>Dato</label>
+        <input class="week-input" id="wf-dato" type="date">
+      </div>
+      <div class="week-row">
+        <label>Måling / Resultat</label>
+        <input class="week-input" id="wf-maaling" placeholder="f.eks. 5 km, 30 nye ord, 15 min øvelse">
+      </div>
+      <div class="week-row">
+        <label>% Forbedring denne uge</label>
+        <input class="week-input" id="wf-pct" type="number" min="-100" max="200" placeholder="0" oninput="updateWfPct()">
+      </div>
+      <div class="week-row">
+        <label>Justering næste uge</label>
+        <textarea class="week-input" id="wf-justering" rows="2" placeholder="Hvad justerer du?"></textarea>
+      </div>
+    </div>
+    <div class="week-row">
+      <label>Vigtigste læring denne uge</label>
+      <textarea class="week-input" id="wf-laering" rows="2" placeholder="Hvad lærte du?"></textarea>
+    </div>
+    <div class="week-row">
+      <label>Mest stolt af</label>
+      <textarea class="week-input" id="wf-stolt" rows="2" placeholder="Hvad var du mest stolt af?"></textarea>
+    </div>
+    <div class="week-row">
+      <label>Udfordringer</label>
+      <textarea class="week-input" id="wf-udfordringer" rows="2" placeholder="Hvad var svært?"></textarea>
+    </div>
+    <div class="week-row">
+      <label>Min belønning</label>
+      <input class="week-input" id="wf-beloening" placeholder="Hvad belønner du dig selv med?">
+    </div>
+    <div class="week-row">
+      <label>Daglige 15 minutter — denne uge</label>
+      <div class="daily-checks" id="wf-daily"></div>
+    </div>
+    <div class="week-nav">
+      <button class="btn-nav" id="wf-prev" onclick="changeWeek(-1)">← Forrige uge</button>
+      <button class="btn-save" onclick="saveWeek()">Gem uge ✓</button>
+      <button class="btn-nav" id="wf-next" onclick="changeWeek(1)">Næste uge →</button>
+    </div>
+  </div>
+</div>
+
+<!-- VANER -->
+<div class="section" id="sec-habits">
+  <div class="section-title">Mine vaner</div>
+  <div class="section-sub">TBHB — Trigger, Behov, Handling, Belønning</div>
+  <div class="habit-tabs">
+    <button class="habit-tab active" onclick="switchHabitTab('old')">Gamle vaner at ændre</button>
+    <button class="habit-tab" onclick="switchHabitTab('new')">Nye vaner at bygge</button>
+  </div>
+  <div class="habit-panel active" id="hp-old">
+    <div id="habits-old-list"></div>
+    <div class="habit-form" id="hf-old">
+      <h3>+ Tilføj gammel vane</h3>
+      <div class="habit-form-grid">
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Trigger</label><input class="week-input" id="hf-old-trigger" placeholder="Hvad starter vanen?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Behov</label><input class="week-input" id="hf-old-behoev" placeholder="Hvilket behov opfylder den?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Handling</label><input class="week-input" id="hf-old-handling" placeholder="Hvad gør du?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Hvad koster den dig?</label><input class="week-input" id="hf-old-cost" placeholder="Tid, energi, penge..."></div>
+      </div>
+      <button class="btn-small" onclick="addHabit('old')">Tilføj vane</button>
+    </div>
+  </div>
+  <div class="habit-panel" id="hp-new">
+    <div id="habits-new-list"></div>
+    <div class="habit-form" id="hf-new">
+      <h3>+ Byg ny vane</h3>
+      <div class="habit-form-grid">
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Trigger</label><input class="week-input" id="hf-new-trigger" placeholder="Hvad starter din nye vane?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Behov</label><input class="week-input" id="hf-new-behoev" placeholder="Hvilket behov opfylder den?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Handling</label><input class="week-input" id="hf-new-handling" placeholder="Hvad gør du i dine 15 min.?"></div>
+        <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Belønning</label><input class="week-input" id="hf-new-beloening" placeholder="Hvad belønner du dig selv med?"></div>
+      </div>
+      <button class="btn-small" onclick="addHabit('new')">Tilføj vane</button>
+    </div>
+  </div>
+</div>
+
+<!-- ARKETYPE -->
+<div class="section" id="sec-archetype">
+  <div class="section-title">Min arketype</div>
+  <div class="section-sub">Find din personlige drivkraft</div>
+
+  <div class="arketype-cards" id="ark-cards">
+    <div class="ark-card" id="ark-A">
+      <div class="ark-label">A — Analytikeren</div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0"><div class="ark-score" id="ark-score-A">—</div><div style="font-size:.7rem;color:var(--muted)">point</div></div>
+      <div class="ark-bar"><div class="ark-bar-fill" id="ark-bar-A" style="width:0"></div></div>
+      <div class="ark-desc">Logisk, grundig, systematisk. Motiveret af <strong>kompetence</strong>.</div>
+    </div>
+    <div class="ark-card" id="ark-B">
+      <div class="ark-label">B — Dirigenten</div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0"><div class="ark-score" id="ark-score-B">—</div><div style="font-size:.7rem;color:var(--muted)">point</div></div>
+      <div class="ark-bar"><div class="ark-bar-fill" id="ark-bar-B" style="width:0"></div></div>
+      <div class="ark-desc">Handlekraftig, direkte, resultatorienteret. Motiveret af <strong>autonomi</strong>.</div>
+    </div>
+    <div class="ark-card" id="ark-C">
+      <div class="ark-label">C — Inspiratoren</div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0"><div class="ark-score" id="ark-score-C">—</div><div style="font-size:.7rem;color:var(--muted)">point</div></div>
+      <div class="ark-bar"><div class="ark-bar-fill" id="ark-bar-C" style="width:0"></div></div>
+      <div class="ark-desc">Entusiastisk, kreativ, spontan. Motiveret af <strong>variation</strong>.</div>
+    </div>
+    <div class="ark-card" id="ark-D">
+      <div class="ark-label">D — Støtten</div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0"><div class="ark-score" id="ark-score-D">—</div><div style="font-size:.7rem;color:var(--muted)">point</div></div>
+      <div class="ark-bar"><div class="ark-bar-fill" id="ark-bar-D" style="width:0"></div></div>
+      <div class="ark-desc">Omsorgsfuld, loyal, harmonisøgende. Motiveret af <strong>tilhørsforhold</strong>.</div>
+    </div>
+  </div>
+
+  <!-- TEST -->
+  <input type="hidden" id="ark-in-A"><input type="hidden" id="ark-in-B"><input type="hidden" id="ark-in-C"><input type="hidden" id="ark-in-D">
+  <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1rem" id="ark-test-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Tag arketypetesten</div>
+      <div style="font-size:.75rem;color:var(--green-dark);font-weight:600" id="ark-progress-lbl">Spørgsmål 1 af 15</div>
+    </div>
+    <div style="height:4px;background:var(--green-mid);border-radius:2px;margin-bottom:1.5rem;overflow:hidden">
+      <div id="ark-prog-bar" style="height:100%;background:var(--green-bar);border-radius:2px;width:6.67%;transition:width .3s"></div>
+    </div>
+    <div id="ark-question-area"></div>
+    <div style="display:flex;gap:10px;margin-top:1.25rem" id="ark-nav-row">
+      <button class="btn-nav" id="ark-prev-btn" onclick="arkPrev()" style="display:none">← Tilbage</button>
+      <button class="btn-save" id="ark-next-btn" onclick="arkNext()">Næste →</button>
+    </div>
+    <div id="ark-err" style="color:var(--red);font-size:.78rem;margin-top:.5rem;display:none">Pointene skal give 10 i alt.</div>
+  </div>
+</div>
+
+<!-- MOTIVATION -->
+<div class="section" id="sec-motivation">
+  <div class="section-title">Mine motivationsfaktorer</div>
+  <div class="section-sub">Bevidsthed om hvad der driver dig</div>
+  <div class="mot-grid">
+    <div class="mot-card">
+      <h3><span class="mot-icon">🔑</span> Autonomi</h3>
+      <div class="mot-desc">"Jeg føler frihed, når…"</div>
+      <input type="range" class="score-slider" id="mot-autonomi-score" min="1" max="10" value="5" oninput="document.getElementById('mot-autonomi-disp').textContent=this.value">
+      <div class="score-display" id="mot-autonomi-disp">5</div>
+      <textarea class="mot-textarea" id="mot-autonomi-text" placeholder="Jeg føler frihed, når…"></textarea>
+    </div>
+    <div class="mot-card">
+      <h3><span class="mot-icon">💪</span> Mestring</h3>
+      <div class="mot-desc">"Jeg bliver opslugt, når…"</div>
+      <input type="range" class="score-slider" id="mot-mestring-score" min="1" max="10" value="5" oninput="document.getElementById('mot-mestring-disp').textContent=this.value">
+      <div class="score-display" id="mot-mestring-disp">5</div>
+      <textarea class="mot-textarea" id="mot-mestring-text" placeholder="Jeg bliver opslugt, når…"></textarea>
+    </div>
+    <div class="mot-card">
+      <h3><span class="mot-icon">🌟</span> Formål</h3>
+      <div class="mot-desc">"Jeg føler mening, når…"</div>
+      <input type="range" class="score-slider" id="mot-formaal-score" min="1" max="10" value="5" oninput="document.getElementById('mot-formaal-disp').textContent=this.value">
+      <div class="score-display" id="mot-formaal-disp">5</div>
+      <textarea class="mot-textarea" id="mot-formaal-text" placeholder="Jeg føler mening, når…"></textarea>
+    </div>
+    <div class="mot-card">
+      <h3><span class="mot-icon">🤝</span> Tilhørsforhold</h3>
+      <div class="mot-desc">"Jeg føler forbindelse, når…"</div>
+      <input type="range" class="score-slider" id="mot-tilhoer-score" min="1" max="10" value="5" oninput="document.getElementById('mot-tilhoer-disp').textContent=this.value">
+      <div class="score-display" id="mot-tilhoer-disp">5</div>
+      <textarea class="mot-textarea" id="mot-tilhoer-text" placeholder="Jeg føler forbindelse, når…"></textarea>
+    </div>
+  </div>
+  <div class="btn-row" style="margin-top:1.5rem">
+    <button class="btn-save" onclick="saveMotivation()">Gem motivation ✓</button>
+  </div>
+</div>
+
+<!-- COACH PANEL -->
+<div class="section" id="sec-coach">
+  <div class="section-title">Coach Panel</div>
+  <div class="section-sub">Procentprincippet — Klientoversigt</div>
+
+  <div id="coach-list-view">
+    <div class="coach-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <h2 style="margin-bottom:0">Klienter</h2>
+        <button class="btn-save" onclick="toggleNewClientForm()">+ Ny klient</button>
+      </div>
+      <div class="new-client-form" id="new-client-form">
+        <div class="nc-grid">
+          <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Navn</label><input class="week-input" id="nc-name" placeholder="Klientens navn"></div>
+          <div><label style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.3rem">Kode (valgfri)</label><input class="week-input" id="nc-code" placeholder="Autogenereres hvis tom"></div>
+        </div>
+        <button class="btn-small" onclick="createClientFromCoach()">Opret klient</button>
+      </div>
+      <div class="client-list" id="coach-client-list"><div style="color:var(--muted);font-size:.85rem;padding:1rem 0">Indlæser klienter…</div></div>
+    </div>
+  </div>
+
+  <div class="coach-client-detail" id="coach-detail">
+    <div class="detail-header">
+      <button class="detail-back" onclick="backToCoachList()">← Alle klienter</button>
+      <h2 id="detail-client-name" style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--green-dark)"></h2>
+      <button class="btn-print" onclick="printClientReport()">Print rapport</button>
+    </div>
+    <div class="coach-stat-grid" id="detail-stats"></div>
+    <div class="detail-tabs">
+      <button class="detail-tab active" onclick="switchDetailTab('weeks')">Uger</button>
+      <button class="detail-tab" onclick="switchDetailTab('goal')">Mål</button>
+      <button class="detail-tab" onclick="switchDetailTab('habits')">Vaner</button>
+      <button class="detail-tab" onclick="switchDetailTab('archetype')">Arketype</button>
+    </div>
+    <div class="detail-panel active" id="dp-weeks"></div>
+    <div class="detail-panel" id="dp-goal"></div>
+    <div class="detail-panel" id="dp-habits"></div>
+    <div class="detail-panel" id="dp-archetype"></div>
+  </div>
+</div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── CONFIG ──
+const SURL = 'https://dtcvdswxxwxqelzjlsrm.supabase.co';
+const SKEY = 'sb_publishable_nVo2WHORd5Z1muH6BQ5Jgg_UUMPXztv';
+const COACH_PW = 'pp2024coach'; // Skift dette!
+const DAYS = ['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+
+// ── STATE ──
+let CLIENT = null; // {code, name}
+let currentWeek = 1;
+let weekData = {}; // cache
+let habitData = {old:[], new:[]};
+let isCoach = false;
+let selectedClient = null;
+let allClients = [];
+
+// ── DB HELPER ──
+async function db(method, table, body=null, query=''){
+  const url = `${SURL}/rest/v1/${table}${query?'?'+query:''}`;
+  const headers = {
+    'apikey': SKEY,
+    'Authorization': 'Bearer '+SKEY,
+    'Content-Type': 'application/json',
+    'Prefer': method==='POST'?'return=representation':'return=representation'
+  };
+  const opts = {method, headers};
+  if(body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(url, opts);
+    if(!r.ok) { console.error('DB error', r.status, await r.text()); return null; }
+    const t = await r.text();
+    return t ? JSON.parse(t) : [];
+  } catch(e) { console.error(e); return null; }
+}
+
+async function dbPatch(table, body, query){
+  const url = `${SURL}/rest/v1/${table}?${query}`;
+  const r = await fetch(url, {
+    method:'PATCH',
+    headers:{'apikey':SKEY,'Authorization':'Bearer '+SKEY,'Content-Type':'application/json','Prefer':'return=representation'},
+    body: JSON.stringify(body)
+  });
+  const t = await r.text(); return t ? JSON.parse(t) : [];
+}
+
+async function dbUpsert(table, body){
+  const url = `${SURL}/rest/v1/${table}`;
+  const r = await fetch(url, {
+    method:'POST',
+    headers:{'apikey':SKEY,'Authorization':'Bearer '+SKEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'},
+    body: JSON.stringify(body)
+  });
+  const t = await r.text(); return t ? JSON.parse(t) : [];
+}
+
+// ── TOAST ──
+function toast(msg, dur=2500){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// ── CODE GEN ──
+function genCode(name){
+  const initials = name.slice(0,3).toUpperCase().replace(/[^A-Z]/g,'') || 'PP';
+  const num = Math.floor(100+Math.random()*900);
+  return initials+num;
+}
+
+// ── ONBOARDING ──
+function showObStep(n){
+  document.querySelectorAll('.onboard-step').forEach((el,i)=>el.classList.toggle('active',i===n));
+  if(n===2){
+    const name = document.getElementById('ob-name').value.trim();
+    if(!name){ showObStep(1); document.getElementById('ob-err-name').style.display='block'; return; }
+    const code = genCode(name);
+    document.getElementById('ob-code-val').textContent = code;
+    document.getElementById('ob-code-display').dataset.code = code;
+  }
+}
+
+async function loginWithCode(){
+  const code = document.getElementById('ob-existing-code').value.trim().toUpperCase();
+  if(!code) return;
+  const res = await db('GET','pp_clients',null,`code=eq.${code}&select=code,name`);
+  if(res && res.length){
+    CLIENT = {code: res[0].code, name: res[0].name};
+    localStorage.setItem('pp_client', JSON.stringify(CLIENT));
+    document.getElementById('onboard-overlay').classList.add('hide');
+    initApp();
+  } else {
+    document.getElementById('ob-err-code').style.display='block';
+  }
+}
+
+async function createProfile(){
+  const name = document.getElementById('ob-name').value.trim();
+  const code = document.getElementById('ob-code-display').dataset.code;
+  const res = await db('POST','pp_clients',{code, name, lang:'da'});
+  if(res){
+    CLIENT = {code, name};
+    localStorage.setItem('pp_client', JSON.stringify(CLIENT));
+    document.getElementById('onboard-overlay').classList.add('hide');
+    initApp();
+  } else {
+    toast('Noget gik galt. Prøv igen.');
+  }
+}
+
+// ── COACH ──
+function logOut(){
+  if(!confirm('Er du sikker på at du vil logge ud?\n\nDin kode er: '+(CLIENT?.code||'')+'  — gem den så du kan logge ind igen.')) return;
+  localStorage.removeItem('pp_client');
+  location.reload();
+}
+function openCoachOverlay(){ document.getElementById('coach-overlay').classList.add('show'); }
+function closeCoachOverlay(){ document.getElementById('coach-overlay').classList.remove('show'); }
+function coachLogin(){
+  const pw = document.getElementById('coach-pw-input').value;
+  if(pw === COACH_PW){
+    isCoach = true;
+    closeCoachOverlay();
+    showSection('coach');
+    loadCoachClients();
+  } else {
+    document.getElementById('coach-err').style.display='block';
+  }
+}
+
+// ── NAV ──
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('sec-'+id)?.classList.add('active');
+  const idx = ['dashboard','goal','weeks','habits','archetype','motivation'].indexOf(id);
+  document.querySelectorAll('.nav-link')[idx]?.classList.add('active');
+  if(id==='dashboard') refreshDashboard();
+  if(id==='weeks') renderWeeksSection();
+  if(id==='habits') renderHabits();
+  if(id==='archetype'){ loadArchetype(); if(!arkStarted){ arkStarted=true; initArkTest(); } }
+  if(id==='motivation') loadMotivation();
+}
+
+// ── INIT ──
+async function initApp(){
+  document.getElementById('dash-name').textContent = CLIENT.name;
+  // Set today's date as default for week
+  document.getElementById('wf-dato').value = new Date().toISOString().split('T')[0];
+  document.getElementById('g-startdato').value = new Date().toISOString().split('T')[0];
+  await loadGoal();
+  await refreshDashboard();
+  renderWeekTabs();
+  renderWeeksOverview();
+  buildDailyChecks();
+  setTimeout(()=>{
+    document.getElementById('loading').classList.add('hide');
+  }, 1600);
+}
+
+// ── DASHBOARD ──
+async function refreshDashboard(){
+  if(!CLIENT) return;
+  // Load weeks
+  const weeks = await db('GET','pp_weeks',null,`client_code=eq.${CLIENT.code}&select=uge_nr,procent_forbedring,daily_checks&order=uge_nr.asc`);
+  const filled = weeks ? weeks.filter(w=>w.procent_forbedring!=null) : [];
+  const wdone = filled.length;
+  const avgPct = filled.length ? filled.reduce((a,b)=>a+(b.procent_forbedring||0),0)/filled.length : 0;
+  const totalProgress = Math.min(wdone/52*100, 100);
+
+  // Ring
+  const circumference = 2*Math.PI*50;
+  const offset = circumference - (totalProgress/100)*circumference;
+  document.getElementById('ring-fill').style.strokeDashoffset = offset;
+  document.getElementById('ring-pct').textContent = Math.round(avgPct)+'%';
+  document.getElementById('dash-weeks-done').textContent = wdone+' uger gennemført';
+  document.getElementById('dash-weeks-left').textContent = (52-wdone)+' uger tilbage';
+
+  // Streak
+  let streak=0;
+  for(let i=filled.length-1;i>=0;i--){
+    if(filled[i].uge_nr === (filled[i-1]?.uge_nr||0)+1||i===0) streak++;
+    else break;
+  }
+  document.getElementById('dash-streak').textContent = streak||0;
+
+  // Total days
+  let totalDays=0;
+  if(weeks) weeks.forEach(w=>{ if(w.daily_checks) totalDays+=(w.daily_checks||[]).filter(Boolean).length; });
+  document.getElementById('dash-total-days').textContent = totalDays;
+
+  // Week checks
+  const todayWeekNum = getCurrentWeekNum();
+  const todayWk = weeks ? weeks.find(w=>w.uge_nr===todayWeekNum) : null;
+  renderDashWeekChecks(todayWk?.daily_checks||[false,false,false,false,false,false,false]);
+
+  // Goal
+  const goals = await db('GET','pp_goals',null,`client_code=eq.${CLIENT.code}&select=omraade,smart_saetning,deadline`);
+  const g = goals && goals[0];
+  const gArea = document.getElementById('dash-goal-area');
+  if(g){
+    gArea.innerHTML = `<div class="dash-goal-preview"><p>${esc(g.smart_saetning||'')}</p><div class="goal-area">${esc(g.omraade||'')} ${g.deadline?'· deadline: '+g.deadline:''}</div></div>`;
+  }
+}
+
+function getCurrentWeekNum(){
+  // Return current week relative to goal start, else 1
+  return currentWeek||1;
+}
+
+function renderDashWeekChecks(checks){
+  const el=document.getElementById('dash-week-checks');
+  el.innerHTML = DAYS.map((d,i)=>`
+    <div class="week-day-row">
+      <div class="day-name">${d}</div>
+      <div class="day-check ${checks[i]?'checked':''}" onclick="toggleDashDay(${i})"></div>
+      <div class="day-note">${checks[i]?'✓ 15 min. udført':'–'}</div>
+    </div>`).join('');
+}
+
+async function toggleDashDay(idx){
+  // Load current week data, toggle, save
+  const wkData = await db('GET','pp_weeks',null,`client_code=eq.${CLIENT.code}&uge_nr=eq.${currentWeek}&select=id,daily_checks`);
+  let checks = [false,false,false,false,false,false,false];
+  if(wkData && wkData[0]) checks = wkData[0].daily_checks||checks;
+  checks[idx] = !checks[idx];
+  if(wkData && wkData[0]){
+    await dbPatch('pp_weeks',{daily_checks:checks},`client_code=eq.${CLIENT.code}&uge_nr=eq.${currentWeek}`);
+  } else {
+    await db('POST','pp_weeks',{client_code:CLIENT.code,uge_nr:currentWeek,daily_checks:checks});
+  }
+  renderDashWeekChecks(checks);
+  toast('Gemt ✓');
+}
+
+// ── GOAL ──
+async function loadGoal(){
+  const goals = await db('GET','pp_goals',null,`client_code=eq.${CLIENT.code}&select=*`);
+  if(goals && goals[0]){
+    const g=goals[0];
+    ['omraade','specifikt','maalbart','attraktivt','realistisk','tidsbestemt','startdato','saetning'].forEach(f=>{
+      const el=document.getElementById('g-'+f);
+      if(el) el.value=g[f==='saetning'?'smart_saetning':f]||'';
+    });
+    showCommitment(g);
+  }
+}
+
+function showCommitment(g){
+  const box=document.getElementById('commitment-box');
+  box.style.display='block';
+  document.getElementById('c-omraade').textContent=g.omraade||'—';
+  document.getElementById('c-deadline').textContent=g.tidsbestemt||g.deadline||'—';
+  document.getElementById('c-name').textContent=CLIENT.name;
+  document.getElementById('c-date').textContent=new Date().toLocaleDateString('da-DK');
+}
+
+async function saveGoal(){
+  const g={
+    client_code:CLIENT.code,
+    omraade:document.getElementById('g-omraade').value,
+    specifikt:document.getElementById('g-specifikt').value,
+    maalbart:document.getElementById('g-maalbart').value,
+    attraktivt:document.getElementById('g-attraktivt').value,
+    realistisk:document.getElementById('g-realistisk').value,
+    tidsbestemt:document.getElementById('g-tidsbestemt').value,
+    startdato:document.getElementById('g-startdato').value,
+    smart_saetning:document.getElementById('g-saetning').value,
+  };
+  const res = await dbUpsert('pp_goals',g);
+  if(res){ toast('Mål gemt ✓'); showCommitment(g); refreshDashboard(); }
+  else toast('Fejl ved gemning');
+}
+
+// ── WEEKS ──
+function renderWeekTabs(){
+  const el=document.getElementById('week-nav-tabs');
+  let html='';
+  for(let i=1;i<=52;i++) html+=`<div class="week-tab ${i===currentWeek?'active':''}" id="wt-${i}" onclick="goToWeek(${i})">U${i}</div>`;
+  el.innerHTML=html;
+}
+
+function renderWeeksSection(){
+  renderWeekTabs();
+  renderWeeksOverview();
+  loadWeekForm(currentWeek);
+}
+
+async function renderWeeksOverview(){
+  const weeks = await db('GET','pp_weeks',null,`client_code=eq.${CLIENT.code}&select=uge_nr,procent_forbedring`);
+  const filledNrs = new Set(weeks?weeks.filter(w=>w.procent_forbedring!=null).map(w=>w.uge_nr):[]);
+  const el=document.getElementById('weeks-overview');
+  let html='';
+  for(let i=1;i<=52;i++){
+    const cls = filledNrs.has(i)?'filled':(i===currentWeek?'current':'');
+    html+=`<div class="wk-cell ${cls}" data-tip="Uge ${i}" onclick="goToWeek(${i})"></div>`;
+  }
+  el.innerHTML=html;
+  // Mark done tabs
+  filledNrs.forEach(n=>{ const t=document.getElementById('wt-'+n); if(t) t.classList.add('done'); });
+}
+
+function goToWeek(n){
+  currentWeek=n;
+  document.querySelectorAll('.week-tab').forEach((t,i)=>t.classList.toggle('active',i+1===n));
+  loadWeekForm(n);
+}
+
+function buildDailyChecks(checks){
+  const el=document.getElementById('wf-daily');
+  el.innerHTML=DAYS.map((d,i)=>`
+    <div class="day-btn ${checks&&checks[i]?'done':''}" id="dayb-${i}" onclick="toggleDay(${i})">
+      <span class="day-n">${d}</span>
+      <span class="day-icon">${checks&&checks[i]?'✓':'○'}</span>
+    </div>`).join('');
+}
+
+function toggleDay(idx){
+  const btn=document.getElementById('dayb-'+idx);
+  btn.classList.toggle('done');
+  btn.querySelector('.day-icon').textContent=btn.classList.contains('done')?'✓':'○';
+}
+
+function getDailyChecks(){
+  return DAYS.map((_,i)=>document.getElementById('dayb-'+i)?.classList.contains('done')||false);
+}
+
+async function loadWeekForm(n){
+  document.getElementById('wf-title').textContent='Uge '+n;
+  document.getElementById('wf-prev').disabled=n===1;
+  document.getElementById('wf-next').disabled=n===52;
+  const wk=await db('GET','pp_weeks',null,`client_code=eq.${CLIENT.code}&uge_nr=eq.${n}&select=*`);
+  const w=wk&&wk[0]||{};
+  document.getElementById('wf-dato').value=w.dato||new Date().toISOString().split('T')[0];
+  document.getElementById('wf-maaling').value=w.maaling||'';
+  document.getElementById('wf-pct').value=w.procent_forbedring!=null?w.procent_forbedring:'';
+  document.getElementById('wf-laering').value=w.laering||'';
+  document.getElementById('wf-justering').value=w.justering||'';
+  document.getElementById('wf-stolt').value=w.stolt_af||'';
+  document.getElementById('wf-udfordringer').value=w.udfordringer||'';
+  document.getElementById('wf-beloening').value=w.beloening||'';
+  buildDailyChecks(w.daily_checks||[]);
+  updateWfPct();
+}
+
+function updateWfPct(){
+  const v=parseFloat(document.getElementById('wf-pct').value)||0;
+  document.getElementById('wf-pct-badge').textContent=v+'% forbedring';
+}
+
+function changeWeek(dir){
+  const n=currentWeek+dir;
+  if(n>=1&&n<=52) goToWeek(n);
+}
+
+async function saveWeek(){
+  const w={
+    client_code:CLIENT.code, uge_nr:currentWeek,
+    dato:document.getElementById('wf-dato').value,
+    maaling:document.getElementById('wf-maaling').value,
+    procent_forbedring:parseFloat(document.getElementById('wf-pct').value)||0,
+    laering:document.getElementById('wf-laering').value,
+    justering:document.getElementById('wf-justering').value,
+    stolt_af:document.getElementById('wf-stolt').value,
+    udfordringer:document.getElementById('wf-udfordringer').value,
+    beloening:document.getElementById('wf-beloening').value,
+    daily_checks:getDailyChecks()
+  };
+  const res=await dbUpsert('pp_weeks',w);
+  if(res){ toast('Uge '+currentWeek+' gemt ✓'); renderWeeksOverview(); refreshDashboard(); }
+  else toast('Fejl ved gemning');
+}
+
+// ── HABITS ──
+function switchHabitTab(type){
+  document.querySelectorAll('.habit-tab').forEach((t,i)=>t.classList.toggle('active',['old','new'][i]===type));
+  document.querySelectorAll('.habit-panel').forEach((p,i)=>p.classList.toggle('active',['hp-old','hp-new'][i]==='hp-'+type));
+}
+
+async function renderHabits(){
+  const habits=await db('GET','pp_habits',null,`client_code=eq.${CLIENT.code}&select=*`);
+  habitData.old=(habits||[]).filter(h=>h.habit_type==='old');
+  habitData.new=(habits||[]).filter(h=>h.habit_type==='new');
+  renderHabitList('old');
+  renderHabitList('new');
+}
+
+function renderHabitList(type){
+  const el=document.getElementById('habits-'+type+'-list');
+  const list=habitData[type];
+  if(!list.length){el.innerHTML=`<div style="color:var(--muted);font-size:.85rem;padding:.5rem 0;margin-bottom:.5rem">Ingen ${type==='old'?'gamle':'nye'} vaner endnu.</div>`;return;}
+  el.innerHTML=list.map(h=>`
+    <div class="habit-card">
+      <div class="habit-card-header">
+        <div class="habit-card-title">${esc(h.handling||'Vane')}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="habit-type-badge ${type==='old'?'badge-old':'badge-new'}">${type==='old'?'Ændres':'Ny vane'}</span>
+          <button class="btn-del" onclick="deleteHabit(${h.id})">Slet</button>
+        </div>
+      </div>
+      <div class="habit-tbhb">
+        <div class="tbhb-cell"><label>Trigger</label><span>${esc(h.trigger_val||'—')}</span></div>
+        <div class="tbhb-cell"><label>Behov</label><span>${esc(h.behoev||'—')}</span></div>
+        <div class="tbhb-cell"><label>Handling</label><span>${esc(h.handling||'—')}</span></div>
+        <div class="tbhb-cell"><label>${type==='old'?'Koster':'Belønning'}</label><span>${esc(h.beloening||h.cost||'—')}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+async function addHabit(type){
+  const t=type;
+  const h={
+    client_code:CLIENT.code, habit_type:t,
+    trigger_val:document.getElementById('hf-'+t+'-trigger').value,
+    behoev:document.getElementById('hf-'+t+'-behoev').value,
+    handling:document.getElementById('hf-'+t+'-handling').value,
+    beloening:t==='new'?document.getElementById('hf-new-beloening').value:null,
+    cost:t==='old'?document.getElementById('hf-old-cost').value:null,
+  };
+  const res=await db('POST','pp_habits',h);
+  if(res){ toast('Vane tilføjet ✓'); renderHabits(); ['trigger','behoev','handling',t==='new'?'beloening':'cost'].forEach(f=>{ const el=document.getElementById('hf-'+t+'-'+f); if(el) el.value=''; }); }
+}
+
+async function deleteHabit(id){
+  if(!confirm('Slet denne vane?')) return;
+  await fetch(`${SURL}/rest/v1/pp_habits?id=eq.${id}`,{method:'DELETE',headers:{'apikey':SKEY,'Authorization':'Bearer '+SKEY}});
+  renderHabits();
+}
+
+// ── ARCHETYPE ──
+async function loadArchetype(){
+  const res=await db('GET','pp_archetype',null,`client_code=eq.${CLIENT.code}&select=*`);
+  if(res&&res[0]){
+    const a=res[0];
+    ['A','B','C','D'].forEach(k=>{
+      document.getElementById('ark-in-'+k).value=a['score_'+k.toLowerCase()]||'';
+    });
+    updateArkDisplay();
+  }
+}
+
+function updateArkDisplay(){
+  const scores={};
+  ['A','B','C','D'].forEach(k=>{ scores[k]=parseInt(document.getElementById('ark-in-'+k).value)||0; });
+  const max=Math.max(...Object.values(scores))||150;
+  const primary=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  ['A','B','C','D'].forEach(k=>{
+    document.getElementById('ark-score-'+k).textContent=scores[k]||'—';
+    document.getElementById('ark-bar-'+k).style.width=(scores[k]/max*100)+'%';
+    document.getElementById('ark-'+k).classList.toggle('primary',k===primary);
+  });
+}
+
+async function saveArchetype(){
+  const data={
+    client_code:CLIENT.code,
+    score_a:parseInt(document.getElementById('ark-in-A').value)||0,
+    score_b:parseInt(document.getElementById('ark-in-B').value)||0,
+    score_c:parseInt(document.getElementById('ark-in-C').value)||0,
+    score_d:parseInt(document.getElementById('ark-in-D').value)||0,
+  };
+  const res=await dbUpsert('pp_archetype',data);
+  if(res) toast('Arketype gemt ✓'); else toast('Fejl');
+}
+
+// ── MOTIVATION ──
+async function loadMotivation(){
+  const res=await db('GET','pp_motivation',null,`client_code=eq.${CLIENT.code}&select=*`);
+  if(res&&res[0]){
+    const m=res[0];
+    ['autonomi','mestring','formaal','tilhoer'].forEach(k=>{
+      const sl=document.getElementById('mot-'+k+'-score');
+      const disp=document.getElementById('mot-'+k+'-disp');
+      const txt=document.getElementById('mot-'+k+'-text');
+      if(sl&&m['score_'+k]){ sl.value=m['score_'+k]; disp.textContent=m['score_'+k]; }
+      if(txt&&m['text_'+k]) txt.value=m['text_'+k];
+    });
+  }
+}
+
+async function saveMotivation(){
+  const data={
+    client_code:CLIENT.code,
+    score_autonomi:document.getElementById('mot-autonomi-score').value,
+    text_autonomi:document.getElementById('mot-autonomi-text').value,
+    score_mestring:document.getElementById('mot-mestring-score').value,
+    text_mestring:document.getElementById('mot-mestring-text').value,
+    score_formaal:document.getElementById('mot-formaal-score').value,
+    text_formaal:document.getElementById('mot-formaal-text').value,
+    score_tilhoer:document.getElementById('mot-tilhoer-score').value,
+    text_tilhoer:document.getElementById('mot-tilhoer-text').value,
+  };
+  const res=await dbUpsert('pp_motivation',data);
+  if(res) toast('Motivation gemt ✓'); else toast('Fejl');
+}
+
+// ── COACH ──
+async function loadCoachClients(){
+  const clients=await db('GET','pp_clients',null,'select=code,name,created_at&order=created_at.desc');
+  allClients=clients||[];
+  renderCoachList();
+}
+
+async function renderCoachList(){
+  const el=document.getElementById('coach-client-list');
+  if(!allClients.length){el.innerHTML='<div style="color:var(--muted);font-size:.85rem;padding:1rem 0">Ingen klienter endnu.</div>';return;}
+  // Get week counts
+  const codes=allClients.map(c=>c.code);
+  let html='';
+  for(const c of allClients){
+    const weeks=await db('GET','pp_weeks',null,`client_code=eq.${c.code}&select=uge_nr,procent_forbedring`);
+    const filled=(weeks||[]).filter(w=>w.procent_forbedring!=null);
+    const avgPct=filled.length?Math.round(filled.reduce((a,b)=>a+(b.procent_forbedring||0),0)/filled.length):0;
+    const initials=(c.name||'?').slice(0,2).toUpperCase();
+    html+=`<div class="client-row" onclick="openClientDetail('${c.code}')">
+      <div class="client-avatar">${esc(initials)}</div>
+      <div><div class="client-name">${esc(c.name||c.code)}</div><div class="client-meta">Kode: ${c.code}</div></div>
+      <div class="client-progress"><div class="client-pct">${avgPct}%</div><div class="client-weeks">${filled.length}/52 uger</div></div>
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+
+function toggleNewClientForm(){
+  const f=document.getElementById('new-client-form');
+  f.classList.toggle('show');
+}
+
+async function createClientFromCoach(){
+  const name=document.getElementById('nc-name').value.trim();
+  const codeInput=document.getElementById('nc-code').value.trim().toUpperCase();
+  if(!name){toast('Skriv et navn');return;}
+  const code=codeInput||genCode(name);
+  const res=await db('POST','pp_clients',{code,name,lang:'da'});
+  if(res){toast('Klient oprettet: '+code);document.getElementById('nc-name').value='';document.getElementById('nc-code').value='';toggleNewClientForm();loadCoachClients();}
+  else toast('Kode allerede i brug — prøv en anden');
+}
+
+async function openClientDetail(code){
+  selectedClient=allClients.find(c=>c.code===code);
+  document.getElementById('coach-list-view').style.display='none';
+  document.getElementById('coach-detail').classList.add('show');
+  document.getElementById('detail-client-name').textContent=selectedClient?.name||code;
+
+  // Stats
+  const weeks=await db('GET','pp_weeks',null,`client_code=eq.${code}&select=*`);
+  const filled=(weeks||[]).filter(w=>w.procent_forbedring!=null);
+  const avgPct=filled.length?Math.round(filled.reduce((a,b)=>a+(b.procent_forbedring||0),0)/filled.length):0;
+  const totalDays=(weeks||[]).reduce((a,w)=>a+((w.daily_checks||[]).filter(Boolean).length),0);
+  document.getElementById('detail-stats').innerHTML=`
+    <div class="coach-stat"><div class="coach-stat-num">${filled.length}</div><div class="coach-stat-lbl">Uger udfyldt</div></div>
+    <div class="coach-stat"><div class="coach-stat-num">${avgPct}%</div><div class="coach-stat-lbl">Gns. forbedring</div></div>
+    <div class="coach-stat"><div class="coach-stat-num">${totalDays}</div><div class="coach-stat-lbl">Dage udført</div></div>
+    <div class="coach-stat"><div class="coach-stat-num">${52-filled.length}</div><div class="coach-stat-lbl">Uger tilbage</div></div>`;
+
+  // Weeks panel
+  const wkOverview=Array.from({length:52},(_,i)=>i+1).map(n=>{
+    const w=filled.find(x=>x.uge_nr===n);
+    const cls=w?'filled':(n===currentWeek?'current':'');
+    return `<div class="wk-cell ${cls}" style="cursor:default"></div>`;
+  }).join('');
+  let wkEntries=filled.map(w=>`<div class="week-entry"><div class="week-entry-header"><div class="week-entry-num">Uge ${w.uge_nr} ${w.dato?'· '+w.dato:''}</div><div class="week-entry-pct">${w.procent_forbedring||0}%</div></div><div class="week-entry-text">${w.laering?'Læring: '+esc(w.laering)+'<br>':''}${w.stolt_af?'Stolt af: '+esc(w.stolt_af):''}${w.udfordringer?'<br>Udfordring: '+esc(w.udfordringer):''}</div></div>`).join('');
+  document.getElementById('dp-weeks').innerHTML=`<div style="background:#fff;border-radius:12px;padding:1.25rem;box-shadow:var(--shadow)"><div class="coach-week-grid">${wkOverview}</div></div><div style="margin-top:1rem">${wkEntries||'<div style="color:var(--muted);font-size:.85rem">Ingen uger udfyldt endnu.</div>'}</div>`;
+
+  // Goal
+  const goals=await db('GET','pp_goals',null,`client_code=eq.${code}&select=*`);
+  const g=goals&&goals[0];
+  document.getElementById('dp-goal').innerHTML=g?`<div style="background:#fff;border-radius:12px;padding:1.5rem;box-shadow:var(--shadow)">
+    ${[['Område',g.omraade],['Specifikt',g.specifikt],['Målbart',g.maalbart],['Attraktivt',g.attraktivt],['Realistisk',g.realistisk],['Tidsbestemt',g.tidsbestemt]].map(([l,v])=>v?`<div style="margin-bottom:.75rem"><div style="font-size:.7rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em">${l}</div><div style="font-size:.875rem;color:var(--ink)">${esc(v)}</div></div>`:'').join('')}
+    ${g.smart_saetning?`<div style="background:var(--green-light);border-radius:8px;padding:.75rem 1rem;border-left:3px solid var(--green);font-style:italic;font-size:.875rem;color:var(--ink)">${esc(g.smart_saetning)}</div>`:''}
+  </div>`:'<div style="color:var(--muted);font-size:.85rem">Intet mål sat endnu.</div>';
+
+  // Habits
+  const habits=await db('GET','pp_habits',null,`client_code=eq.${code}&select=*`);
+  const oldH=(habits||[]).filter(h=>h.habit_type==='old');
+  const newH=(habits||[]).filter(h=>h.habit_type==='new');
+  document.getElementById('dp-habits').innerHTML=`
+    ${oldH.length?'<div style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">Vaner at ændre</div>'+oldH.map(h=>`<div class="week-entry"><div class="week-entry-header"><div class="week-entry-num">${esc(h.handling||'—')}</div><span class="habit-type-badge badge-old">Gammel</span></div><div class="week-entry-text">Trigger: ${esc(h.trigger_val||'—')} · Behov: ${esc(h.behoev||'—')} · Koster: ${esc(h.cost||'—')}</div></div>`).join(''):''}
+    ${newH.length?'<div style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:.75rem 0 .5rem">Nye vaner</div>'+newH.map(h=>`<div class="week-entry"><div class="week-entry-header"><div class="week-entry-num">${esc(h.handling||'—')}</div><span class="habit-type-badge badge-new">Ny</span></div><div class="week-entry-text">Trigger: ${esc(h.trigger_val||'—')} · Belønning: ${esc(h.beloening||'—')}</div></div>`).join(''):''}
+    ${!oldH.length&&!newH.length?'<div style="color:var(--muted);font-size:.85rem">Ingen vaner registreret.</div>':''}`;
+
+  // Archetype
+  const ark=await db('GET','pp_archetype',null,`client_code=eq.${code}&select=*`);
+  const a=ark&&ark[0];
+  const names={A:'Analytiker',B:'Dirigent',C:'Inspirator',D:'Støtte'};
+  document.getElementById('dp-archetype').innerHTML=a?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+    ${['A','B','C','D'].map(k=>`<div style="background:#fff;border-radius:10px;padding:1rem;box-shadow:var(--shadow)"><div style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em">${k} — ${names[k]}</div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--green-dark)">${a['score_'+k.toLowerCase()]||0}</div></div>`).join('')}
+  </div>`:'<div style="color:var(--muted);font-size:.85rem">Ingen arketype registreret.</div>';
+
+  switchDetailTab('weeks');
+}
+
+function backToCoachList(){
+  document.getElementById('coach-list-view').style.display='';
+  document.getElementById('coach-detail').classList.remove('show');
+  selectedClient=null;
+}
+
+function switchDetailTab(tab){
+  document.querySelectorAll('.detail-tab').forEach((t,i)=>t.classList.toggle('active',['weeks','goal','habits','archetype'][i]===tab));
+  document.querySelectorAll('.detail-panel').forEach((p,i)=>p.classList.toggle('active',['dp-weeks','dp-goal','dp-habits','dp-archetype'][i]==='dp-'+tab));
+}
+
+function printClientReport(){
+  if(!selectedClient) return;
+  const content=document.getElementById('coach-detail').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport — ${esc(selectedClient.name)}</title><link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet"><style>body{font-family:'Raleway',sans-serif;padding:40px;max-width:700px;margin:0 auto;color:#1A2420}h1{font-family:'Playfair Display',serif;color:#0A4A39}.week-entry{background:#f4f4f2;border-radius:8px;padding:.75rem 1rem;margin-bottom:.5rem}.coach-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}.coach-stat{padding:1rem;background:#EEF7F3;border-radius:8px;text-align:center}.coach-stat-num{font-size:1.4rem;font-family:'Playfair Display',serif;color:#0A4A39}.detail-tab,.detail-back,.btn-print{display:none}@media print{button{display:none}}</style></head><body><h1>Procentprincippet — ${esc(selectedClient.name)}</h1><p style="color:#5F6B67;font-size:.85rem">Rapport genereret: ${new Date().toLocaleDateString('da-DK',{year:'numeric',month:'long',day:'numeric'})}</p><hr style="border:none;border-top:2px solid #EEF7F3;margin:1.5rem 0">${content}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),600);
+}
+
+// ── UTILS ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── BOOT ──
+async function boot(){
+  // Check for saved session
+  const saved=localStorage.getItem('pp_client');
+  if(saved){
+    try{
+      CLIENT=JSON.parse(saved);
+      // Verify still exists
+      const res=await db('GET','pp_clients',null,`code=eq.${CLIENT.code}&select=code,name`);
+      if(res&&res.length){
+        CLIENT={code:res[0].code,name:res[0].name};
+        document.getElementById('onboard-overlay').classList.add('hide');
+        initApp();
+        return;
+      }
+    } catch(e){}
+    localStorage.removeItem('pp_client');
+  }
+  // Show onboarding
+  setTimeout(()=>document.getElementById('loading').classList.add('hide'),1800);
+}
+
+// ── ARKETYPE TEST ──
+const ARK_QS = [
+  {
+    q: 'Når jeg bliver stresset:',
+    opts: [
+      'Analyserer situationen grundigt og laver en plan',
+      'Tager kontrol og handler resolut',
+      'Søger inspiration og kreative løsninger',
+      'Søger støtte hos andre og fokuserer på relationer'
+    ]
+  },
+  {
+    q: 'Mine kolleger vil beskrive mig som:',
+    opts: [
+      'Grundig, præcis og velorganiseret',
+      'Effektiv, direkte og resultatorienteret',
+      'Kreativ, energisk og inspirerende',
+      'Empatisk, støttende og pålidelig'
+    ]
+  },
+  {
+    q: 'I møder er jeg oftest den der:',
+    opts: [
+      'Stiller detaljerede spørgsmål og analyserer data',
+      'Driver diskussionen frem mod beslutninger',
+      'Kommer med nye idéer og muligheder',
+      'Sikrer at alle stemmer bliver hørt'
+    ]
+  },
+  {
+    q: 'Min typiske kommunikation:',
+    opts: [
+      'Præcis, faktabaseret og veldokumenteret',
+      'Direkte, kortfattet og handlingsorienteret',
+      'Entusiastisk, billedrig og engagerende',
+      'Varm, omsorgsfuld og inkluderende'
+    ]
+  },
+  {
+    q: 'Vigtige beslutninger træffer jeg:',
+    opts: [
+      'Efter grundig research og analyse af alle fakta',
+      'Hurtigt baseret på erfaring og mavefornemmelse',
+      'Intuitivt efter hvad der føles rigtigt og spændende',
+      'Efter konsultation med dem det påvirker'
+    ]
+  },
+  {
+    q: 'Mine fejl skyldes oftest:',
+    opts: [
+      'Overanalyse og handlingslammelse',
+      'For hurtige beslutninger uden tilstrækkelig info',
+      'Manglende fokus og for mange idéer på én gang',
+      'At jeg sætter andres behov over mine egne'
+    ]
+  },
+  {
+    q: 'I sociale sammenhænge:',
+    opts: [
+      'Lytter og observerer mere end jeg taler',
+      'Tager naturligt ledelsen og sætter dagsordenen',
+      'Er underholdende og skaber energi i rummet',
+      'Sørger for at alle trives og har det godt'
+    ]
+  },
+  {
+    q: 'Min typiske rolle i en gruppe:',
+    opts: [
+      'Eksperten der sikrer kvalitet og præcision',
+      'Lederen der driver projektet fremad',
+      'Idémageren der inspirerer med nye vinkler',
+      'Limen der holder gruppen sammen'
+    ]
+  },
+  {
+    q: 'Når der opstår konflikt:',
+    opts: [
+      'Analyserer fakta og argumenterer sagligt',
+      'Konfronterer problemet direkte og løser det',
+      'Søger kreative kompromiser og nye vinkler',
+      'Mægler og fokuserer på relationer'
+    ]
+  },
+  {
+    q: 'Jeg får energi af:',
+    opts: [
+      'At dykke dybt ned i et komplekst problem',
+      'At nå mål og se konkrete resultater',
+      'At udforske nye muligheder og idéer',
+      'At hjælpe andre og styrke relationer'
+    ]
+  },
+  {
+    q: 'Min største frygt er:',
+    opts: [
+      'At begå fejl eller levere upræcist arbejde',
+      'At miste kontrol eller blive begrænset',
+      'At kede mig eller stagnere',
+      'At skuffe andre eller miste deres tillid'
+    ]
+  },
+  {
+    q: 'Min største motivationsfaktor:',
+    opts: [
+      'Faglig ekspertise og kompetenceudvikling',
+      'Frihed, autonomi og synlige resultater',
+      'Variation, kreativitet og nye udfordringer',
+      'Fællesskab, samhørighed og at gøre en forskel'
+    ]
+  },
+  {
+    q: 'Jeg bliver frustreret når:',
+    opts: [
+      'Der træffes beslutninger uden tilstrækkelig data',
+      'Processer er ineffektive eller for langsomme',
+      'Regler begrænser kreativiteten og spontaniteten',
+      'Der er konflikter eller dårlig stemning i gruppen'
+    ]
+  },
+  {
+    q: 'I en læringssituation foretrækker jeg:',
+    opts: [
+      'Strukturerede kurser med teori og dokumentation',
+      'Praktisk læring med målbare resultater',
+      'Eksperimenterende og kreativ udforskning',
+      'Læring i grupper med dialog og samspil'
+    ]
+  },
+  {
+    q: 'Det mest irriterende i et team:',
+    opts: [
+      'Slendrian og manglende præcision',
+      'Manglende fremdrift og beslutningsevne',
+      'For meget rutine og for lidt nytænkning',
+      'Mangel på sammenhold og omsorg for hinanden'
+    ]
+  }
+];
+
+let arkAnswers = Array(15).fill(null).map(()=>({a:0,b:0,c:0,d:0}));
+let arkCurrentQ = 0;
+let arkStarted = false;
+
+function initArkTest(){
+  arkAnswers = Array(15).fill(null).map(()=>({a:0,b:0,c:0,d:0}));
+  arkCurrentQ = 0;
+  renderArkQuestion();
+}
+
+function renderArkQuestion(){
+  const q = ARK_QS[arkCurrentQ];
+  const saved = arkAnswers[arkCurrentQ];
+  const total = saved.a+saved.b+saved.c+saved.d;
+  const keys = ['a','b','c','d'];
+  const labels = ['A — Analytiker','B — Dirigent','C — Inspirator','D — Støtte'];
+
+  document.getElementById('ark-progress-lbl').textContent = `Spørgsmål ${arkCurrentQ+1} af 15`;
+  document.getElementById('ark-prog-bar').style.width = ((arkCurrentQ+1)/15*100)+'%';
+  document.getElementById('ark-prev-btn').style.display = arkCurrentQ>0?'':'none';
+  document.getElementById('ark-next-btn').textContent = arkCurrentQ===14?'Se mit resultat ✓':'Næste →';
+  document.getElementById('ark-err').style.display = 'none';
+
+  document.getElementById('ark-question-area').innerHTML = `
+    <div style="font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:1.25rem;line-height:1.5">${q.q}</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:1rem">Fordel 10 point mellem de fire muligheder (skal give 10 i alt)</div>
+    <div style="display:grid;gap:.75rem">
+      ${keys.map((k,i)=>`
+        <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;background:var(--green-light);border-radius:10px;border:1.5px solid ${saved[k]>0?'var(--green)':'var(--green-mid)'}">
+          <div style="flex:1">
+            <div style="font-size:.7rem;font-weight:700;color:var(--green-dark);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px">${labels[i]}</div>
+            <div style="font-size:.82rem;color:var(--ink)">${q.opts[i]}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <button onclick="arkAdjust('${k}',-1)" style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green-mid);background:#fff;font-size:1rem;cursor:pointer;color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:700">−</button>
+            <div style="width:28px;text-align:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--green-dark)" id="ark-val-${k}">${saved[k]}</div>
+            <button onclick="arkAdjust('${k}',1)" style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green-mid);background:#fff;font-size:1rem;cursor:pointer;color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:700">+</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="text-align:right;margin-top:.75rem;font-size:.82rem;color:var(--muted)">
+      Total: <span id="ark-total" style="font-weight:700;color:${total===10?'var(--green)':'var(--red)'}">${total}</span>/10
+    </div>`;
+}
+
+function arkAdjust(key, dir){
+  const s = arkAnswers[arkCurrentQ];
+  const total = s.a+s.b+s.c+s.d;
+  const newVal = s[key]+dir;
+  if(newVal<0) return;
+  if(dir>0 && total>=10) return;
+  s[key] = newVal;
+  document.getElementById('ark-val-'+key).textContent = newVal;
+  const newTotal = s.a+s.b+s.c+s.d;
+  const totalEl = document.getElementById('ark-total');
+  totalEl.textContent = newTotal;
+  totalEl.style.color = newTotal===10?'var(--green)':'var(--red)';
+  // Update border
+  renderArkQuestion();
+}
+
+function arkPrev(){
+  if(arkCurrentQ>0){ arkCurrentQ--; renderArkQuestion(); }
+}
+
+async function arkNext(){
+  const s = arkAnswers[arkCurrentQ];
+  const total = s.a+s.b+s.c+s.d;
+  if(total!==10){
+    document.getElementById('ark-err').style.display='block';
+    return;
+  }
+  document.getElementById('ark-err').style.display='none';
+  if(arkCurrentQ<14){
+    arkCurrentQ++;
+    renderArkQuestion();
+  } else {
+    // Calculate totals
+    let totA=0,totB=0,totC=0,totD=0;
+    arkAnswers.forEach(s=>{ totA+=s.a; totB+=s.b; totC+=s.c; totD+=s.d; });
+    // Save to DB
+    const data={
+      client_code:CLIENT.code,
+      score_a:totA, score_b:totB, score_c:totC, score_d:totD
+    };
+    await dbUpsert('pp_archetype',data);
+    // Update display inputs (for compatibility)
+    document.getElementById('ark-in-A').value=totA;
+    document.getElementById('ark-in-B').value=totB;
+    document.getElementById('ark-in-C').value=totC;
+    document.getElementById('ark-in-D').value=totD;
+    updateArkDisplay();
+    // Show result
+    showArkResult(totA,totB,totC,totD);
+    toast('Arketype gemt ✓');
+  }
+}
+
+function showArkResult(a,b,c,d){
+  const scores = {A:a,B:b,C:c,D:d};
+  const names = {A:'Analytikeren',B:'Dirigenten',C:'Inspiratoren',D:'Støtten'};
+  const descs = {
+    A:'Du er logisk, grundig og systematisk. Din primære motivationsfaktor er kompetence. Du trives med systematik og målbar fremgang.',
+    B:'Du er handlekraftig, direkte og resultatorienteret. Din primære motivationsfaktor er autonomi. Du motiveres af ambitiøse mål.',
+    C:'Du er entusiastisk, kreativ og spontan. Din primære motivationsfaktor er variation. Du har brug for kreativitet og nye impulser.',
+    D:'Du er omsorgsfuld, loyal og harmonisøgende. Din primære motivationsfaktor er tilhørsforhold. Du får energi af fællesskab.'
+  };
+  const tips = {
+    A:'Skab en detaljeret trinvis plan · Mål dine fremskridt nøjagtigt · Studér teorien bag dine 15 minutter',
+    B:'Sæt klare ambitiøse mål med milepæle · Konkurrér med dig selv · Fejr hvert mål du når',
+    C:'Variér din aktivitet inden for samme mål · Skab sjove belønninger · Del din rejse på sociale medier',
+    D:'Forbind dit mål til en større mening · Find en buddy-partner · Skab rolige behagelige rammer'
+  };
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const primary = sorted[0][0];
+  const secondary = sorted[1][0];
+
+  document.getElementById('ark-test-box').innerHTML = `
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem">Din primære arketype</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--green-dark);margin-bottom:.25rem">${names[primary]}</div>
+      <div style="font-size:.875rem;color:var(--muted);max-width:400px;margin:0 auto;line-height:1.7">${descs[primary]}</div>
+    </div>
+    <div style="display:grid;gap:.5rem;margin-bottom:1.5rem">
+      ${sorted.map(([k,v],i)=>`
+        <div style="display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:${i===0?'var(--green-light)':'var(--grey)'};border-radius:8px;border:${i===0?'1.5px solid var(--green)':'1px solid transparent'}">
+          <div style="font-size:.8rem;font-weight:${i===0?'700':'400'};color:var(--ink);width:130px">${names[k]}</div>
+          <div style="flex:1;height:8px;background:var(--green-mid);border-radius:4px;overflow:hidden"><div style="height:100%;background:${i===0?'var(--green-bar)':'var(--green-mid)'};width:${Math.round(v/150*100)}%;background:var(--green-bar);opacity:${i===0?1:.4}"></div></div>
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--green-dark);font-weight:700;width:30px;text-align:right">${v}</div>
+        </div>`).join('')}
+    </div>
+    <div style="background:var(--green-dark);border-radius:12px;padding:1.25rem 1.5rem;color:#fff;margin-bottom:1rem">
+      <div style="font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.5rem">Dine 15 minutter — bedste strategi</div>
+      <div style="font-size:.875rem;line-height:1.8;color:rgba(255,255,255,.9)">${tips[primary].split(' · ').map(t=>`• ${t}`).join('<br>')}</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-save" onclick="initArkTest()" style="flex:1">Tag testen igen</button>
+    </div>`;
+}
+
+boot();
+
+</script>
+</body>
+</html>
